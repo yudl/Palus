@@ -46,19 +46,20 @@ authors="Garous"
 
 # The description text for the mod (multi line!) (#mandatory)
 description='''
-Palus
+Palus - A Terraria Calamity-inspired VFX, fantasy, and content mod.
+Features mesh-based slashes, ribbon trails, GPU-instanced particles, 
+dynamic lighting, post-processing effects (bloom, chromatic aberration, 
+distortion), camera feedback (shake, hitstop), procedural lightning, 
+beams, shockwaves, sigils, and a data-driven VFX authoring system.
 '''
 
 # The [[mixins]] block allows you to declare your mixin config to FML so that it gets loaded.
 [[mixins]]
 config="${mod_id}.mixins.json"
 
-# The [[accessTransformers]] block allows you to declare where your AT file is.
-# If this block is omitted, a fallback attempt will be made to load an AT from META-INF/accesstransformer.cfg
-#[[accessTransformers]]
-#file="META-INF/accesstransformer.cfg"
-
-# The coremods config file path is not configurable and is always loaded from META-INF/coremods.json
+# Access Transformers for widening vanilla access where needed
+[[accessTransformers]]
+file="META-INF/${mod_id}.accesstransformer"
 
 # A dependency - use the . to indicate dependency for a specific modid. Dependencies are optional.
 [[dependencies.${mod_id}]] #optional
