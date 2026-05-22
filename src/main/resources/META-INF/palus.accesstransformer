@@ -1,0 +1,18 @@
+# Palus Access Transformer
+# Format: <access> <class> [<name> [<descriptor>]]
+
+# Make ItemInHandRenderer fields accessible for weapon tip position calculation
+public net.minecraft.client.renderer.ItemInHandRenderer f_109726_ # mainHandItem
+public net.minecraft.client.renderer.ItemInHandRenderer f_109727_ # offHandItem
+public net.minecraft.client.renderer.ItemInHandRenderer m_109754_(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/client/renderer/MultiBufferSource;IIF)V # renderArmWithItem
+
+# Make LevelRenderer fields accessible for post-process injection
+public net.minecraft.client.renderer.LevelRenderer f_109386_ # renderBuffers
+public net.minecraft.client.renderer.LevelRenderer m_109487_(Lcom/mojang/blaze3d/vertex/PoseStack;FJZLnet/minecraft/client/Camera;)V # renderLevel
+
+# Make ParticleEngine accessible
+public net.minecraft.client.particle.ParticleEngine f_107706_ # particles
+
+# Make LivingRenderer accessible for afterimage rendering
+public net.minecraft.client.renderer.entity.LivingEntityRenderer m_115457_(Lnet/minecraft/world/entity/LivingEntity;FF)Lnet/minecraft/client/model/geom/ModelPart; # getAttackAnim
+public net.minecraft.client.renderer.entity.LivingEntityRenderer m_115459_(Lnet/minecraft/world/entity/LivingEntity;F)Lnet/minecraft/client/model/geom/ModelPart; # getSwingAmount
