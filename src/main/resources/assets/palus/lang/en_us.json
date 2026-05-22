@@ -1,0 +1,13 @@
+{
+  "itemGroup.palus": "Example Mod Tab",
+  "block.palus.example_block": "Example Block",
+  "item.palus.example_item": "Example Item",
+
+  "palus.configuration.title": "Palus Configs",
+  "palus.configuration.section.palus.common.toml": "Palus Configs",
+  "palus.configuration.section.palus.common.toml.title": "Palus Configs",
+  "palus.configuration.items": "Item List",
+  "palus.configuration.logDirtBlock": "Log Dirt Block",
+  "palus.configuration.magicNumberIntroduction": "Magic Number Text",
+  "palus.configuration.magicNumber": "Magic Number"
+}
