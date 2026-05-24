@@ -1,0 +1,8 @@
+{
+  "type": "palus:slash",
+  "lifetime": 14,
+  "length": 3.4,
+  "color_core": [1.0, 1.0, 1.0],
+  "color_glow": [0.18, 0.82, 1.0],
+  "bloom_tag": "heavy"
+}

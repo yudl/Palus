@@ -1,0 +1,10 @@
+{
+  "flamethrower_loop": {
+    "sounds": [
+      {
+        "name": "palus:flamethrower_loop",
+        "stream": false
+      }
+    ]
+  }
+}

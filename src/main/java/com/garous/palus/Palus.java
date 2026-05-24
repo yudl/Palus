@@ -1,117 +1,131 @@
 package com.garous.palus;
 
-import org.slf4j.Logger;
-
+import com.garous.palus.data.ExobladeState;
+import com.garous.palus.entity.GreenSlashProjectileEntity;
+import com.garous.palus.entity.HomingBoltEntity;
+import com.garous.palus.entity.SparkProjectileEntity;
+import com.garous.palus.entity.TwinkleProjectileEntity;
+import com.garous.palus.item.ExobladeItem;
+import com.garous.palus.item.FlamethrowerItem;
+import com.garous.palus.item.GreenBladeItem;
+import com.garous.palus.item.SpectrumBowItem;
+import com.garous.palus.item.VfxTesterItem;
+import com.garous.palus.item.WandOfSparkingItem;
+import com.garous.palus.item.WandOfTwinkleItem;
+import com.garous.palus.network.PalusPayloads;
 import com.mojang.logging.LogUtils;
-
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.particles.ParticleType;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.food.FoodProperties;
-import net.minecraft.world.item.BlockItem;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.material.MapColor;
-import net.neoforged.api.distmarker.Dist;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.Tiers;
+import net.minecraft.sounds.SoundEvent;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
-import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
-import net.neoforged.neoforge.event.server.ServerStartingEvent;
-import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import org.slf4j.Logger;
 
-// The value here should match an entry in the META-INF/neoforge.mods.toml file
+import java.util.function.Supplier;
+
 @Mod(Palus.MODID)
 public class Palus {
-    // Define mod id in a common place for everything to reference
     public static final String MODID = "palus";
-    // Directly reference a slf4j logger
     public static final Logger LOGGER = LogUtils.getLogger();
-    // Create a Deferred Register to hold Blocks which will all be registered under the "palus" namespace
-    public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MODID);
-    // Create a Deferred Register to hold Items which will all be registered under the "palus" namespace
+
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MODID);
-    // Create a Deferred Register to hold CreativeModeTabs which will all be registered under the "palus" namespace
-    public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
+    public static final DeferredRegister<EntityType<?>> ENTITY_TYPES = DeferredRegister.create(Registries.ENTITY_TYPE, MODID);
+    public static final DeferredRegister<ParticleType<?>> PARTICLE_TYPES = DeferredRegister.create(Registries.PARTICLE_TYPE, MODID);
+    public static final DeferredRegister<SoundEvent> SOUND_EVENTS = DeferredRegister.create(Registries.SOUND_EVENT, MODID);
+    public static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, MODID);
+    public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
 
-    // Creates a new Block with the id "palus:example_block", combining the namespace and path
-    public static final DeferredBlock<Block> EXAMPLE_BLOCK = BLOCKS.registerSimpleBlock("example_block", BlockBehaviour.Properties.of().mapColor(MapColor.STONE));
-    // Creates a new BlockItem with the id "palus:example_block", combining the namespace and path
-    public static final DeferredItem<BlockItem> EXAMPLE_BLOCK_ITEM = ITEMS.registerSimpleBlockItem("example_block", EXAMPLE_BLOCK);
+    public static final DeferredItem<ExobladeItem> EXOBLADE = ITEMS.register("exoblade", () -> new ExobladeItem(
+            Tiers.NETHERITE,
+            new Item.Properties().attributes(SwordItem.createAttributes(Tiers.NETHERITE, 8.0F, -2.35F))
+    ));
+    public static final DeferredItem<SpectrumBowItem> SPECTRUM_BOW = ITEMS.register("spectrum_bow", () -> new SpectrumBowItem(new Item.Properties().durability(512)));
+    public static final DeferredItem<VfxTesterItem> VFX_TESTER = ITEMS.register("vfx_tester", () -> new VfxTesterItem(new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<FlamethrowerItem> FLAMETHROWER = ITEMS.register("flamethrower", () -> new FlamethrowerItem(new Item.Properties().stacksTo(1).durability(640)));
+    public static final DeferredItem<WandOfSparkingItem> WAND_OF_SPARKING = ITEMS.register("wand_of_sparking", () -> new WandOfSparkingItem(new Item.Properties().stacksTo(1).durability(384)));
+    public static final DeferredItem<WandOfTwinkleItem> WAND_OF_TWINKLE = ITEMS.register("wand_of_twinkle", () -> new WandOfTwinkleItem(new Item.Properties().stacksTo(1).durability(384)));
+    public static final DeferredItem<GreenBladeItem> GREEN_BLADE = ITEMS.register("green_blade", () -> new GreenBladeItem(
+            Tiers.NETHERITE,
+            new Item.Properties().attributes(SwordItem.createAttributes(Tiers.NETHERITE, 4.0F, -2.35F))
+    ));
 
-    // Creates a new food item with the id "palus:example_id", nutrition 1 and saturation 2
-    public static final DeferredItem<Item> EXAMPLE_ITEM = ITEMS.registerSimpleItem("example_item", new Item.Properties().food(new FoodProperties.Builder()
-            .alwaysEdible().nutrition(1).saturationModifier(2f).build()));
+    public static final DeferredHolder<EntityType<?>, EntityType<HomingBoltEntity>> HOMING_BOLT = ENTITY_TYPES.register("homing_bolt", () -> EntityType.Builder
+            .<HomingBoltEntity>of(HomingBoltEntity::new, MobCategory.MISC)
+            .sized(0.28F, 0.28F)
+            .clientTrackingRange(8)
+            .updateInterval(1)
+            .build("palus:homing_bolt"));
+    public static final DeferredHolder<EntityType<?>, EntityType<SparkProjectileEntity>> SPARK_PROJECTILE = ENTITY_TYPES.register("spark_projectile", () -> EntityType.Builder
+            .<SparkProjectileEntity>of(SparkProjectileEntity::new, MobCategory.MISC)
+            .sized(0.32F, 0.32F)
+            .clientTrackingRange(10)
+            .updateInterval(1)
+            .build("palus:spark_projectile"));
+    public static final DeferredHolder<EntityType<?>, EntityType<GreenSlashProjectileEntity>> GREEN_SLASH_PROJECTILE = ENTITY_TYPES.register("green_slash_projectile", () -> EntityType.Builder
+            .<GreenSlashProjectileEntity>of(GreenSlashProjectileEntity::new, MobCategory.MISC)
+            .sized(0.72F, 1.35F)
+            .clientTrackingRange(10)
+            .updateInterval(1)
+            .build("palus:green_slash_projectile"));
+    public static final DeferredHolder<EntityType<?>, EntityType<TwinkleProjectileEntity>> TWINKLE_PROJECTILE = ENTITY_TYPES.register("twinkle_projectile", () -> EntityType.Builder
+            .<TwinkleProjectileEntity>of(TwinkleProjectileEntity::new, MobCategory.MISC)
+            .sized(0.28F, 0.28F)
+            .clientTrackingRange(10)
+            .updateInterval(1)
+            .build("palus:twinkle_projectile"));
 
-    // Creates a creative tab with the id "palus:example_tab" for the example item, that is placed after the combat tab
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> EXAMPLE_TAB = CREATIVE_MODE_TABS.register("example_tab", () -> CreativeModeTab.builder()
-            .title(Component.translatable("itemGroup.palus")) //The language key for the title of your CreativeModeTab
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> TWINKLE_TRAIL_PARTICLE = PARTICLE_TYPES.register("twinkle_trail", () -> new SimpleParticleType(false));
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> TWINKLE_HEAD_PARTICLE = PARTICLE_TYPES.register("twinkle_head", () -> new SimpleParticleType(false));
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> TWINKLE_STAR_PARTICLE = PARTICLE_TYPES.register("twinkle_star", () -> new SimpleParticleType(false));
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> TWINKLE_SQUARE_PARTICLE = PARTICLE_TYPES.register("twinkle_square", () -> new SimpleParticleType(false));
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> FLAMETHROWER_LOOP = SOUND_EVENTS.register("flamethrower_loop", () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(MODID, "flamethrower_loop")));
+
+    public static final Supplier<AttachmentType<ExobladeState>> EXOBLADE_STATE = ATTACHMENT_TYPES.register("exoblade_state", () -> AttachmentType
+            .builder(ExobladeState::new)
+            .serialize(new ExobladeState.Serializer())
+            .build());
+
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> PALUS_TAB = CREATIVE_TABS.register("palus", () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.palus"))
             .withTabsBefore(CreativeModeTabs.COMBAT)
-            .icon(() -> EXAMPLE_ITEM.get().getDefaultInstance())
+            .icon(() -> EXOBLADE.get().getDefaultInstance())
             .displayItems((parameters, output) -> {
-                output.accept(EXAMPLE_ITEM.get()); // Add the example item to the tab. For your own tabs, this method is preferred over the event
-            }).build());
+                output.accept(EXOBLADE.get());
+                output.accept(SPECTRUM_BOW.get());
+                output.accept(VFX_TESTER.get());
+                output.accept(FLAMETHROWER.get());
+                output.accept(WAND_OF_SPARKING.get());
+                output.accept(WAND_OF_TWINKLE.get());
+                output.accept(GREEN_BLADE.get());
+            })
+            .build());
 
-    // The constructor for the mod class is the first code that is run when your mod is loaded.
-    // FML will recognize some parameter types like IEventBus or ModContainer and pass them in automatically.
     public Palus(IEventBus modEventBus, ModContainer modContainer) {
-        // Register the commonSetup method for modloading
-        modEventBus.addListener(this::commonSetup);
-
-        // Register the Deferred Register to the mod event bus so blocks get registered
-        BLOCKS.register(modEventBus);
-        // Register the Deferred Register to the mod event bus so items get registered
         ITEMS.register(modEventBus);
-        // Register the Deferred Register to the mod event bus so tabs get registered
-        CREATIVE_MODE_TABS.register(modEventBus);
-
-        // Register ourselves for server and other game events we are interested in.
-        // Note that this is necessary if and only if we want *this* class (Palus) to respond directly to events.
-        // Do not add this line if there are no @SubscribeEvent-annotated functions in this class, like onServerStarting() below.
-        NeoForge.EVENT_BUS.register(this);
-
-        // Register the item to a creative tab
-        modEventBus.addListener(this::addCreative);
-
-        // Register our mod's ModConfigSpec so that FML can create and load the config file for us
+        ENTITY_TYPES.register(modEventBus);
+        PARTICLE_TYPES.register(modEventBus);
+        SOUND_EVENTS.register(modEventBus);
+        ATTACHMENT_TYPES.register(modEventBus);
+        CREATIVE_TABS.register(modEventBus);
+        PalusPayloads.register(modEventBus);
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
-    }
-
-    private void commonSetup(FMLCommonSetupEvent event) {
-        // Some common setup code
-        LOGGER.info("HELLO FROM COMMON SETUP");
-
-        if (Config.LOG_DIRT_BLOCK.getAsBoolean()) {
-            LOGGER.info("DIRT BLOCK >> {}", BuiltInRegistries.BLOCK.getKey(Blocks.DIRT));
-        }
-
-        LOGGER.info("{}{}", Config.MAGIC_NUMBER_INTRODUCTION.get(), Config.MAGIC_NUMBER.getAsInt());
-
-        Config.ITEM_STRINGS.get().forEach((item) -> LOGGER.info("ITEM >> {}", item));
-    }
-
-    // Add the example block item to the building blocks tab
-    private void addCreative(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
-            event.accept(EXAMPLE_BLOCK_ITEM);
-        }
-    }
-
-    // You can use SubscribeEvent and let the Event Bus discover methods to call
-    @SubscribeEvent
-    public void onServerStarting(ServerStartingEvent event) {
-        // Do something when the server starts
-        LOGGER.info("HELLO from server starting");
     }
 }
